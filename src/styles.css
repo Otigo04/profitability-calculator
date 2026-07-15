@@ -1,0 +1,1563 @@
+/* Profitrechner: Preistafel-Ästhetik, Fliesen-Weiß, Nazar-Blau, gesetzte Zahlen in Mono. */
+
+:root {
+  --tile: #eef1f4;
+  --paper: #ffffff;
+  --ink: #14181d;
+  --ink-soft: #5a646f;
+  --ink-faint: #98a2ad;
+  --line: #d5dbe2;
+  --blue: #14406e;
+  --blue-bright: #1f5fa8;
+  --blue-wash: #e2e9f1;
+  --profit: #0e6b45;
+  --loss: #b8322a;
+  --saffron: #d99a0b;
+
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --gap: 1.5rem;
+  --radius: 3px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--tile);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue-bright);
+  outline-offset: 2px;
+}
+
+/* ---------- Kopf ---------- */
+
+.app {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: var(--gap);
+}
+
+.masthead__mark {
+  flex: none;
+  /* Flex, nicht Grid: Grid würde ₺, / und € zu je eigenen Items in eigenen Zeilen machen. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  background: var(--blue);
+  color: #fff;
+  font-family: var(--cond);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: var(--radius);
+}
+
+.masthead__mark span {
+  color: var(--saffron);
+  margin: 0 2px;
+}
+
+.masthead__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.masthead h1 {
+  font-family: var(--cond);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.masthead p {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.masthead__tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.print-btn,
+.tool-btn {
+  flex: none;
+  border-radius: var(--radius);
+  padding: 0.7rem 1.1rem;
+  font-family: var(--cond);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.print-btn {
+  background: var(--ink);
+  color: #fff;
+  border: none;
+}
+
+.print-btn:hover {
+  background: var(--blue);
+}
+
+.tool-btn {
+  background: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.tool-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.toggle--lang {
+  flex: none;
+}
+
+.toggle--lang .toggle__opt {
+  font-family: var(--cond);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.4rem 0.55rem;
+}
+
+/* ---------- Ergebnis-Leiste beim Scrollen ---------- */
+
+.peek {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  color: #fff;
+  translate: 0 -100%;
+  transition: translate 180ms ease-out;
+  box-shadow: 0 1px 8px rgb(20 24 29 / 0.28);
+}
+
+.peek.is-on {
+  translate: 0 0;
+}
+
+.peek.is-profit {
+  background: var(--profit);
+}
+
+.peek.is-loss {
+  background: var(--loss);
+}
+
+.peek__inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.peek__label {
+  font-family: var(--cond);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.peek__value {
+  font-family: var(--mono);
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.peek__sub {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+/* ---------- Raster ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+/* Kein klebendes Ergebnis-Panel: es würde die Nulllinie darunter verdecken.
+   Den Kernwert hält beim Scrollen stattdessen die schlanke .peek-Leiste. */
+
+/* ---------- Tafeln ---------- */
+
+.board {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.board__title {
+  font-family: var(--cond);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.75rem;
+}
+
+.board__hint {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  margin-top: -0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.board__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+}
+
+.board__total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.board__total strong {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Felder ---------- */
+
+.in {
+  width: 100%;
+  min-width: 0;
+  background: var(--tile);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 0.45rem 0.55rem;
+}
+
+.in:hover {
+  border-color: var(--line);
+}
+
+.in:focus {
+  background: var(--paper);
+  border-color: var(--blue-bright);
+}
+
+.in--num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  -moz-appearance: textfield;
+}
+
+.in--num::-webkit-outer-spin-button,
+.in--num::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.in--cur {
+  width: 2.6rem;
+  flex: none;
+  cursor: pointer;
+  text-align: center;
+  padding: 0.45rem 0.2rem;
+}
+
+.cell-pair {
+  display: flex;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.cell-out {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--profit);
+  align-self: center;
+  white-space: nowrap;
+}
+
+.cell-out.is-loss {
+  color: var(--loss);
+}
+
+.row-remove {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-self: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--ink-faint);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.row-remove:hover {
+  border-color: var(--loss);
+  color: var(--loss);
+}
+
+.add {
+  background: none;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.8rem;
+  color: var(--blue);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.add:hover {
+  border-color: var(--blue);
+  border-style: solid;
+}
+
+.ghost {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ghost:hover {
+  color: var(--loss);
+}
+
+/* ---------- Zeilenraster ---------- */
+
+.grid {
+  display: grid;
+  gap: 0.4rem 0.5rem;
+}
+
+/* Erste Spalte ist überall der Anfasser, letzte der Löschknopf. */
+.grid--products {
+  grid-template-columns: 1.1rem minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.9fr) 1.75rem;
+}
+
+.grid--variable {
+  grid-template-columns: 1.1rem minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr) 1.75rem;
+}
+
+.grid--costs {
+  grid-template-columns: 1.1rem minmax(0, 1fr) minmax(0, 1fr) 1.75rem;
+}
+
+.grid--fees {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr) minmax(0, 1fr) 1.75rem;
+}
+
+.grid--staff {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr) minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1fr) 1.75rem;
+}
+
+.grid__head {
+  font-family: var(--cond);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.grid__head--num {
+  text-align: right;
+}
+
+.grid__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: 0.5rem;
+}
+
+.grid--empty {
+  min-height: 2.2rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+/* ---------- Sortieren und Kategorien ---------- */
+
+.sortable {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.handle {
+  align-self: center;
+  width: 1.1rem;
+  height: 1.6rem;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 2px;
+  color: var(--ink-faint);
+  cursor: grab;
+}
+
+.handle svg {
+  width: 8px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.handle:hover {
+  color: var(--blue);
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.grid__head--handle {
+  min-width: 1.1rem;
+}
+
+.grid__row.is-dragging {
+  opacity: 0.4;
+}
+
+/* Zielmarke beim Ziehen: eine Linie, wo der Posten landet. */
+.grid__row.is-drop {
+  box-shadow: 0 -2px 0 var(--blue);
+}
+
+/* Kategorien sind Überschriften, keine Posten: eigene Fläche, Balken in Nazar-Blau. */
+.group__head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.4rem;
+  background: var(--blue-wash);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.group__head--plain {
+  font-family: var(--cond);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  background: none;
+  border-left: none;
+  padding-left: 0;
+}
+
+.group__moves {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.group__move {
+  width: 1.1rem;
+  height: 0.8rem;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--ink-faint);
+  font-size: 0.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.group__move:hover {
+  color: var(--blue);
+}
+
+.group__name {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 0.15rem 0.3rem;
+  font-family: var(--cond);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.group__name::placeholder {
+  color: var(--blue);
+  opacity: 0.45;
+}
+
+.group__name:hover {
+  border-color: rgb(20 64 110 / 0.25);
+}
+
+.group__name:focus {
+  background: var(--paper);
+  border-color: var(--blue-bright);
+}
+
+.group__sum {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+}
+
+.group__move,
+.group__remove {
+  color: rgb(20 64 110 / 0.5);
+}
+
+.group__remove {
+  width: 1.4rem;
+  height: 1.4rem;
+  background: none;
+  border: none;
+  color: var(--ink-faint);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.group__remove:hover {
+  color: var(--loss);
+}
+
+.add--row {
+  align-self: flex-start;
+}
+
+.add--group {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  border-style: solid;
+  border-color: var(--line);
+  color: var(--ink-faint);
+}
+
+.add--group:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.board__foot--total {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+}
+
+/* ---------- Erklärungen ---------- */
+
+.help {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 0.3rem;
+}
+
+.help__btn {
+  width: 1.05rem;
+  height: 1.05rem;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-faint);
+  font-family: var(--sans);
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.help__btn:hover,
+.help__btn.is-on {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.help__pop {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(21rem, 78vw);
+  padding: 0.9rem;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgb(20 24 29 / 0.16);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.help__pop--left {
+  left: 0;
+}
+
+.help__pop--right {
+  right: 0;
+}
+
+.help__title {
+  font-family: var(--cond);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.help__p {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.help__close {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.help__close:hover {
+  color: var(--blue);
+}
+
+.unit-btn {
+  flex: none;
+  width: 1.6rem;
+  background: var(--tile);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.unit-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.in--pick {
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+/* ---------- Rezept: Kosten je Stück aus Zutaten ---------- */
+
+.cost-cell {
+  display: flex;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.in--locked {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: transparent;
+  border: 1px dashed var(--line);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.recipe-btn {
+  flex: none;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0 0.4rem;
+  font-family: var(--cond);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.recipe-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.recipe-btn.is-on {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+/* Volle Zeilenbreite unter dem Produkt: subgrid würde das Panel in die Spalten pressen. */
+.recipe-wrap {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.35rem 0 0.75rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--blue);
+}
+
+.recipe {
+  width: 100%;
+}
+
+.recipe__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.6fr) minmax(0, 0.6fr) minmax(0, 1.2fr) minmax(0, 0.7fr) minmax(0, 0.8fr) 1.75rem;
+  gap: 0.3rem 0.4rem;
+}
+
+.recipe__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: 0.4rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--tile);
+}
+
+.recipe__note {
+  grid-column: 1 / -1;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+}
+
+.cell-out--calc {
+  color: var(--blue);
+  font-weight: 500;
+}
+
+.recipe__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 0.6rem;
+}
+
+.cell-pair--pct {
+  align-items: center;
+}
+
+.cell-unit {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+}
+
+/* ---------- Rahmen-Einstellungen ---------- */
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.8rem;
+}
+
+.set {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.set__label {
+  font-family: var(--cond);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.set__note {
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.set__rate {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.set__unit {
+  font-family: var(--mono);
+  color: var(--ink-soft);
+}
+
+.toggle {
+  display: flex;
+  background: var(--tile);
+  border-radius: var(--radius);
+  padding: 2px;
+}
+
+.toggle__opt {
+  flex: 1;
+  background: none;
+  border: none;
+  border-radius: 2px;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.toggle__opt.is-on {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* ---------- Ergebnis ---------- */
+
+.result {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1.25rem;
+  color: #fff;
+}
+
+.verdict.is-profit {
+  background: var(--profit);
+}
+
+.verdict.is-loss {
+  background: var(--loss);
+}
+
+.verdict__label {
+  font-family: var(--cond);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.verdict__value {
+  font-family: var(--mono);
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.verdict__sub {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+/* Das Panel clippt (overflow: hidden für die Ecken). Ohne eigenen Scroll-Container
+   würden die Monatszahlen auf sehr schmalen Fenstern abgeschnitten statt scrollbar. */
+.ledger-wrap {
+  overflow-x: auto;
+}
+
+.ledger {
+  width: 100%;
+  min-width: 19rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger th,
+.ledger td {
+  padding: 0.42rem 1.25rem;
+  text-align: right;
+  font-weight: 400;
+}
+
+.ledger thead th {
+  font-family: var(--cond);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding-top: 0.9rem;
+}
+
+.ledger tbody th {
+  text-align: left;
+  color: var(--ink-soft);
+}
+
+.ledger td {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.ledger__minus td {
+  color: var(--ink-soft);
+}
+
+.ledger__sub th,
+.ledger__sub td {
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+
+.ledger__sub th {
+  color: var(--ink);
+}
+
+.ledger__total th,
+.ledger__total td {
+  border-top: 2px solid var(--ink);
+  padding-top: 0.6rem;
+  padding-bottom: 0.9rem;
+  font-weight: 600;
+}
+
+.ledger__total th {
+  color: var(--ink);
+}
+
+.ledger__total.is-profit td {
+  color: var(--profit);
+}
+
+.ledger__total.is-loss td {
+  color: var(--loss);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+.fact {
+  padding: 0.7rem 0.5rem;
+  text-align: center;
+  border-left: 1px solid var(--line);
+}
+
+.fact:first-child {
+  border-left: none;
+}
+
+.fact dt {
+  font-family: var(--cond);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.fact dd {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Nulllinie: das Merkzeichen der Seite ---------- */
+
+.scale {
+  position: relative;
+  height: 2.75rem;
+  background: var(--tile);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.scale__bar {
+  height: 100%;
+  transition: width 220ms ease-out;
+}
+
+.scale__bar.is-profit {
+  background: var(--profit);
+}
+
+.scale__bar.is-loss {
+  background: var(--loss);
+}
+
+.scale__zero {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  transition: left 220ms ease-out;
+}
+
+.scale__zero::before,
+.scale__zero::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  border: 4px solid transparent;
+}
+
+.scale__zero::before {
+  top: 0;
+  border-top-color: var(--ink);
+}
+
+.scale__zero::after {
+  bottom: 0;
+  border-bottom-color: var(--ink);
+}
+
+.scale__zero-flag {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.05rem 0.3rem;
+  border-radius: 2px;
+}
+
+.scale__legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.scale__legend strong {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.be__facts {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.be__facts .is-profit {
+  color: var(--profit);
+}
+
+.be__facts .is-loss {
+  color: var(--loss);
+}
+
+.be__none {
+  color: var(--loss);
+  font-size: 0.85rem;
+}
+
+/* ---------- Szenarien ---------- */
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.slider input {
+  flex: 1;
+  accent-color: var(--blue);
+}
+
+.slider__value {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.5rem;
+  text-align: right;
+}
+
+/* Sechs Geldspalten passen auf schmalen Fenstern nicht. Sie scrollen hier
+   für sich, statt die ganze Seite seitlich zu schieben. */
+.cases-wrap {
+  overflow-x: auto;
+  margin-top: 0.9rem;
+}
+
+.cases {
+  width: 100%;
+  min-width: 24rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.cases th,
+.cases td {
+  padding: 0.4rem 0.35rem;
+  text-align: right;
+  font-weight: 400;
+}
+
+.cases thead th {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--line);
+}
+
+.cases tbody th {
+  text-align: left;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.cases td {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.cases .is-plan {
+  background: var(--tile);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cases td.is-profit {
+  color: var(--profit);
+}
+
+.cases td.is-loss {
+  color: var(--loss);
+}
+
+/* ---------- Balken je Produkt ---------- */
+
+.bars {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 1fr) minmax(0, 2.5fr) auto 2.6rem;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.bar__name {
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar__track {
+  height: 0.65rem;
+  background: var(--tile);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bar__fill {
+  display: block;
+  height: 100%;
+  transition: width 220ms ease-out;
+}
+
+.bar__fill.is-profit {
+  background: var(--blue-bright);
+}
+
+.bar__fill.is-loss {
+  background: var(--loss);
+}
+
+.bar__value,
+.bar__share {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.bar__share {
+  color: var(--ink-faint);
+}
+
+.foot {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+}
+
+/* ---------- Schmale Fenster ---------- */
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .grid--products {
+    grid-template-columns: 1.1rem minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 0.7fr) 1.75rem;
+  }
+
+  .grid--variable {
+    grid-template-columns: 1.1rem minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1fr) 1.75rem;
+  }
+
+  .grid--fees {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 1.75rem;
+  }
+
+  .grid--staff {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.5fr) minmax(0, 1.2fr) minmax(0, 0.8fr) 1.75rem;
+  }
+
+  /* Die gerechnete Spalte weicht als Erste: sie steht auch im Ergebnis rechts. */
+  .grid__head--drop,
+  .grid--products > .grid__row > .cell-out,
+  .grid--variable > .grid__row > .cell-out,
+  .grid--fees > .grid__row > .cell-out,
+  .grid--staff > .grid__row > .cell-out {
+    display: none;
+  }
+
+  /* Sieben Zutaten-Spalten passen nicht mehr. Gestapelt zerfällt die Zeile in
+     unlesbare Einzelfelder, darum scrollt das Rezept lieber seitlich. Die
+     Spaltenköpfe und die Ausrichtung bleiben so erhalten. */
+  .recipe {
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+  }
+
+  .recipe__grid {
+    min-width: 34rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .app {
+    padding: 1rem;
+  }
+
+  .masthead {
+    flex-wrap: wrap;
+  }
+
+  /* Die Werkzeuge brauchen eine eigene Zeile, sonst schieben sie die Seite breit. */
+  .masthead__text {
+    flex: 1 1 100%;
+    order: -1;
+  }
+
+  .masthead__tools {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .print-btn,
+  .tool-btn {
+    padding: 0.55rem 0.7rem;
+    font-size: 0.75rem;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .fact:nth-child(3) {
+    border-left: none;
+  }
+
+  .fact:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ---------- Druck: eigene, ruhige Seite ---------- */
+
+.print {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+
+  body {
+    background: #fff;
+    font-size: 9.5pt;
+  }
+
+  .app {
+    display: none;
+  }
+
+  .print {
+    display: block;
+    color: #000;
+  }
+
+  .print__head {
+    border-bottom: 1.5pt solid #000;
+    padding-bottom: 4mm;
+    margin-bottom: 6mm;
+  }
+
+  .print__head h1 {
+    font-family: var(--cond);
+    font-size: 20pt;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .print__meta {
+    font-size: 8.5pt;
+    color: #444;
+    margin-top: 1mm;
+  }
+
+  .print__block {
+    margin-bottom: 6mm;
+    break-inside: avoid;
+  }
+
+  .print__block h2 {
+    font-family: var(--cond);
+    font-size: 9pt;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-bottom: 0.5pt solid #999;
+    padding-bottom: 1mm;
+    margin-bottom: 2.5mm;
+  }
+
+  .print__block h3 {
+    font-family: var(--cond);
+    font-size: 8.5pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #444;
+    margin: 3mm 0 1.5mm;
+  }
+
+  .print__block p {
+    margin-bottom: 1.5mm;
+    max-width: 62ch;
+  }
+
+  .print__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    break-inside: avoid;
+  }
+
+  .print__table th,
+  .print__table td {
+    padding: 1.3mm 2mm;
+    text-align: right;
+    font-weight: 400;
+    border-bottom: 0.25pt solid #ccc;
+  }
+
+  .print__table thead th {
+    font-family: var(--cond);
+    font-size: 7.5pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #444;
+    border-bottom: 0.5pt solid #666;
+  }
+
+  .print__table tbody th {
+    text-align: left;
+  }
+
+  .print__table td {
+    font-family: var(--mono);
+    font-size: 8.5pt;
+  }
+
+  .print__table--list th,
+  .print__table--list td {
+    padding-left: 0;
+  }
+
+  .print__total th,
+  .print__total td {
+    border-top: 1pt solid #000;
+    border-bottom: none;
+    font-weight: 600;
+  }
+
+  .print__group th,
+  .print__group td {
+    font-weight: 600;
+    border-bottom: 0.5pt solid #666;
+  }
+
+  .print__indent {
+    padding-left: 4mm !important;
+  }
+
+  .print__sub {
+    font-weight: 400;
+    color: #666;
+  }
+
+  .print__verdict .print__total th,
+  .print__verdict .print__total td {
+    font-size: 10.5pt;
+    padding-top: 2mm;
+  }
+
+  .print__cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6mm;
+    break-inside: avoid;
+  }
+
+  .print__foot {
+    border-top: 0.5pt solid #999;
+    padding-top: 2mm;
+    font-size: 7.5pt;
+    color: #444;
+  }
+}
