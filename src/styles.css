@@ -661,14 +661,16 @@ select {
   color: #fff;
 }
 
+/* Fixed, weil Panels und Tabellen ringsum clippen. Position setzt Help.jsx. */
 .help__pop {
-  position: absolute;
-  top: calc(100% + 0.45rem);
-  z-index: 30;
+  position: fixed;
+  z-index: 60;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  width: min(21rem, 78vw);
+  width: min(21rem, calc(100vw - 1rem));
+  max-height: min(24rem, calc(100vh - 2rem));
+  overflow-y: auto;
   padding: 0.9rem;
   background: var(--paper);
   border: 1px solid var(--ink);
@@ -677,14 +679,6 @@ select {
   text-align: left;
   text-transform: none;
   letter-spacing: normal;
-}
-
-.help__pop--left {
-  left: 0;
-}
-
-.help__pop--right {
-  right: 0;
 }
 
 .help__title {
