@@ -19,8 +19,7 @@ Die App läuft dann auf http://localhost:5173
 ## Was sie kann
 
 - **Produkte** mit Verkaufspreis, Stückzahl je Tag und Materialkosten. Die Kosten je Stück trägst
-  du entweder von Hand ein oder lässt sie aus den **Zutaten** rechnen: 20 kg Hähnchen für 10.000 ₺
-  bei 5 Dönern je Kilo ergeben 100 ₺ Fleisch je Döner.
+  du entweder von Hand ein oder lässt sie aus den **Zutaten** rechnen
 - **Kosten** in vier Töpfen: variable Kosten (pro Tag, pro Monat oder je verkauftem Stück),
   Gebühren als Anteil vom Umsatz (Kartenzahlung, Lieferdienst, Franchise), monatliche Fixkosten
   und Personal mit Lohnnebenkosten als Prozentsatz oder festem Betrag.
