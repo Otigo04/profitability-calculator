@@ -20,7 +20,12 @@ export default function ProfitPerProduct({ r, display, rate }) {
           const negativ = p.beitragTag < 0
           return (
             <li className="bar" key={p.id}>
-              <span className="bar__name">{p.name || t('bars.unnamed')}</span>
+              <span className="bar__name-wrap">
+                <span className="bar__name">{p.name || t('bars.unnamed')}</span>
+                <span className="bar__revenue">
+                  {t('bars.revenueShort', { value: formatMoney(p.umsatzTag, display, rate) })}
+                </span>
+              </span>
               <span className="bar__track">
                 <span
                   className={`bar__fill ${negativ ? 'is-loss' : 'is-profit'}`}

@@ -44,6 +44,7 @@ export const dict = {
     'products.recipeUse': 'Aus Zutaten rechnen',
     'products.recipeFrom': 'Aus den Zutaten gerechnet',
     'products.manual': 'Kosten stattdessen von Hand eintragen',
+    'products.revenueTitle': '{value} Umsatz vor Kosten',
 
     'recipe.ingredient': 'Zutat',
     'recipe.packQty': 'Menge',
@@ -57,6 +58,16 @@ export const dict = {
     'recipe.noteMissing': 'Einkaufsmenge und Stück je Einheit fehlen',
     'recipe.total': 'Material je {name}',
     'recipe.totalFallback': 'Stück',
+    'recipe.unitPick': 'Einheit wählen',
+    'recipe.unitCustomLabel': 'Eigene Einheit',
+    'recipe.unit.kg': 'kg',
+    'recipe.unit.g': 'g',
+    'recipe.unit.l': 'l',
+    'recipe.unit.ml': 'ml',
+    'recipe.unit.piece': 'Stück',
+    'recipe.unit.pack': 'Packung',
+    'recipe.unit.portion': 'Portion',
+    'recipe.unit.custom': 'Eigene…',
 
     'fixed.title': 'Fixkosten',
     'fixed.hint': 'Läuft jeden Monat, egal wie viel du verkaufst.',
@@ -120,6 +131,8 @@ export const dict = {
     'result.perMonth': 'pro Monat',
     'result.perYear': 'pro Jahr',
     'result.revenue': 'Umsatz',
+    'result.share': 'Anteil',
+    'result.shareTitle': 'Anteil am Umsatz',
     'result.material': 'Wareneinsatz',
     'result.variable': 'Variable Kosten',
     'result.fees': 'Gebühren',
@@ -158,6 +171,7 @@ export const dict = {
     'bars.title': 'Was den Laden trägt',
     'bars.hint': 'Rohertrag je Produkt und Tag, vor Fixkosten.',
     'bars.unnamed': 'Ohne Namen',
+    'bars.revenueShort': '{value} Umsatz/Tag',
 
     'help.open': 'Was bedeutet das?',
     'help.close': 'Schließen',
@@ -168,7 +182,7 @@ export const dict = {
 
     'help.scenario.title': 'Wenn es anders läuft',
     'help.scenario.body':
-      'Deine Stückzahlen sind eine Schätzung. Dieser Regler prüft, wie empfindlich dein Ergebnis darauf reagiert.\n\n100 % heißt: genau so viel, wie du geplant hast. 60 % heißt: es kommen nur 60 von 100 geplanten Kunden.\n\nWichtig ist die Tabelle darunter: Fixkosten laufen weiter, auch wenn niemand kommt. Deshalb fällt der Gewinn viel schneller als der Umsatz. Wenn der Laden schon bei 80 % ins Minus rutscht, ist die Planung zu knapp.',
+      'Deine Stückzahlen sind eine Schätzung. Dieser Regler prüft, wie empfindlich dein Ergebnis darauf reagiert.\n\n100 % heißt: genau so viel, wie du geplant hast. 60 % heißt: es kommen nur 60 von 100 geplanten Kunden.\n\nWichtig ist die Tabelle darunter: Fixkosten laufen weiter, auch wenn niemand kommt. Deshalb fällt der Gewinn viel schneller als der Umsatz. Wenn der Laden schon bei 80 % ins Minus rutscht, ist die Planung zu knapp.\n\nDer Wareneinsatz skaliert mit: Verkaufst du weniger, kaufst du auch weniger Zutaten, die Materialkosten sinken im gleichen Verhältnis. Genauso variable Kosten, die "je Stück" gerechnet sind. Nur Miete, Nebenkosten und Löhne bleiben gleich, egal wie viel du verkaufst.',
 
     'help.margin.title': 'Umsatzrendite',
     'help.margin.body':
@@ -274,6 +288,7 @@ export const dict = {
     'products.recipeUse': 'Malzemelerden hesapla',
     'products.recipeFrom': 'Malzemelerden hesaplandı',
     'products.manual': 'Maliyeti bunun yerine elle gir',
+    'products.revenueTitle': '{value} maliyet öncesi ciro',
 
     'recipe.ingredient': 'Malzeme',
     'recipe.packQty': 'Miktar',
@@ -287,6 +302,16 @@ export const dict = {
     'recipe.noteMissing': 'Alış miktarı ve birim başına adet eksik',
     'recipe.total': '{name} başına malzeme',
     'recipe.totalFallback': 'adet',
+    'recipe.unitPick': 'Birim seç',
+    'recipe.unitCustomLabel': 'Kendi birimim',
+    'recipe.unit.kg': 'kg',
+    'recipe.unit.g': 'g',
+    'recipe.unit.l': 'l',
+    'recipe.unit.ml': 'ml',
+    'recipe.unit.piece': 'adet',
+    'recipe.unit.pack': 'paket',
+    'recipe.unit.portion': 'porsiyon',
+    'recipe.unit.custom': 'Kendi birimim…',
 
     'fixed.title': 'Sabit giderler',
     'fixed.hint': 'Ne kadar satarsan sat, her ay ödenir.',
@@ -350,6 +375,8 @@ export const dict = {
     'result.perMonth': 'aylık',
     'result.perYear': 'yıllık',
     'result.revenue': 'Ciro',
+    'result.share': 'Pay',
+    'result.shareTitle': 'Cirodaki payı',
     'result.material': 'Malzeme gideri',
     'result.variable': 'Değişken giderler',
     'result.fees': 'Kesintiler',
@@ -387,6 +414,7 @@ export const dict = {
     'bars.title': 'Dükkânı ne taşıyor',
     'bars.hint': 'Sabit giderlerden önce, ürün ve gün başına brüt kazanç.',
     'bars.unnamed': 'Adsız',
+    'bars.revenueShort': 'Günlük {value} ciro',
 
     'help.open': 'Bu ne demek?',
     'help.close': 'Kapat',
@@ -397,7 +425,7 @@ export const dict = {
 
     'help.scenario.title': 'İşler farklı giderse',
     'help.scenario.body':
-      'Adetlerin bir tahmindir. Bu kaydırıcı, sonucunun buna ne kadar duyarlı olduğunu gösterir.\n\n%100 demek: tam planladığın kadar. %60 demek: planlanan 100 müşteriden sadece 60 tanesi geliyor.\n\nAsıl önemli olan alttaki tablo: Kimse gelmese bile sabit giderler işlemeye devam eder. Bu yüzden kâr, cirodan çok daha hızlı düşer. Dükkân %80 doluluğta zarara geçiyorsa, plan fazla dardır.',
+      'Adetlerin bir tahmindir. Bu kaydırıcı, sonucunun buna ne kadar duyarlı olduğunu gösterir.\n\n%100 demek: tam planladığın kadar. %60 demek: planlanan 100 müşteriden sadece 60 tanesi geliyor.\n\nAsıl önemli olan alttaki tablo: Kimse gelmese bile sabit giderler işlemeye devam eder. Bu yüzden kâr, cirodan çok daha hızlı düşer. Dükkân %80 doluluğta zarara geçiyorsa, plan fazla dardır.\n\nMalzeme gideri de birlikte ölçeklenir: Daha az satarsan daha az malzeme alırsın, maliyet aynı oranda düşer. "Adet başına" hesaplanan değişken giderler için de aynısı geçerlidir. Sadece kira, yan giderler ve maaşlar sabit kalır, ne kadar sattığından bağımsız.',
 
     'help.margin.title': 'Ciro kârlılığı',
     'help.margin.body':

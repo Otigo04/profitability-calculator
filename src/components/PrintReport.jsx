@@ -21,6 +21,7 @@ export default function PrintReport({ state, r, load }) {
   })
   const plan = calculate(state, 1)
   const mitRezept = state.products.filter((p) => p.costMode === 'recipe' && p.ingredients?.length > 0)
+  const verlust = r.gewinnTag < 0
 
   return (
     <article className="print" aria-hidden="true">
@@ -33,7 +34,18 @@ export default function PrintReport({ state, r, load }) {
         </p>
       </header>
 
+      <section className={`print__hero ${verlust ? 'is-loss' : 'is-profit'}`}>
+        <span className="print__hero-label">
+          {verlust ? t('result.lossDay') : t('result.profitDay')}
+        </span>
+        <strong className="print__hero-value">{money(r.gewinnTag)}</strong>
+        <span className="print__hero-sub">
+          {t('result.perMonthYear', { month: money(r.gewinnMonat), year: money(r.gewinnJahr) })}
+        </span>
+      </section>
+
       <section className="print__block print__verdict">
+        <h2>{t('result.ledger')}</h2>
         <table className="print__table">
           <thead>
             <tr>
@@ -169,6 +181,7 @@ export default function PrintReport({ state, r, load }) {
               <th scope="col">{t('products.price')}</th>
               <th scope="col">{t('products.cost')}</th>
               <th scope="col">{t('products.qty')}</th>
+              <th scope="col">{t('result.revenue')}</th>
               <th scope="col">{t('print.grossPerDay')}</th>
             </tr>
           </thead>
@@ -177,22 +190,25 @@ export default function PrintReport({ state, r, load }) {
               <Fragment key={group?.id ?? 'lose'}>
                 {group && (
                   <tr className="print__group">
-                    <th scope="row" colSpan={5}>
+                    <th scope="row" colSpan={6}>
                       {group.name}
                     </th>
                   </tr>
                 )}
                 {items.map((p) => {
                   const ek = productCostTRY(p, rate)
+                  const vk = toTRY(p.price, p.currency, rate)
+                  const menge = num(p.qty)
                   return (
                     <tr key={p.id}>
                       <th scope="row" className={group ? 'print__indent' : ''}>
                         {p.name}
                       </th>
-                      <td>{money(toTRY(p.price, p.currency, rate))}</td>
+                      <td>{money(vk)}</td>
                       <td>{money(ek)}</td>
-                      <td>{formatNumber(num(p.qty))}</td>
-                      <td>{money((toTRY(p.price, p.currency, rate) - ek) * num(p.qty))}</td>
+                      <td>{formatNumber(menge)}</td>
+                      <td>{money(vk * menge)}</td>
+                      <td>{money((vk - ek) * menge)}</td>
                     </tr>
                   )
                 })}

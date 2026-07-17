@@ -4,6 +4,18 @@ import { ingredientCostTRY } from '../lib/calc.js'
 import { useT } from '../lib/i18n.js'
 import { formatMoney, formatNumber, num, toTRY } from '../lib/money.js'
 
+const UNIT_CODES = ['kg', 'g', 'l', 'ml', 'piece', 'pack', 'portion']
+
+/**
+ * Zutaten sind nicht auf kg festgelegt: Stück (z.B. ein Eisbergsalat), Packung
+ * oder Portion sind gleichwertige Einheiten. Die Rechnung braucht nur, dass
+ * Gebindemenge und Stück je Einheit zur selben Einheit gehören, welche das ist,
+ * ist ihr egal.
+ */
+function unitLabel(t, code) {
+  return t(`recipe.unit.${code}`)
+}
+
 /**
  * Zutaten eines Produkts. Gerechnet wird über die Ergiebigkeit: Gebindepreis
  * geteilt durch Gebindemenge ergibt den Preis je Einheit, geteilt durch die
@@ -29,6 +41,8 @@ export default function Recipe({ product, rate, display, onChange }) {
         {zutaten.map((i) => {
           const jeEinheit =
             num(i.packQty) > 0 ? toTRY(i.packPrice, i.currency, rate) / num(i.packQty) : 0
+          const presetLabels = UNIT_CODES.map((code) => unitLabel(t, code))
+          const istEigene = i.unit === '' || (i.unit && !presetLabels.includes(i.unit))
           return (
             <div className="recipe__row" key={i.id}>
               <TextInput
@@ -42,12 +56,33 @@ export default function Recipe({ product, rate, display, onChange }) {
                 ariaLabel={`${t('recipe.packQty')} ${i.name}`}
                 onChange={(v) => update(i.id, { packQty: v })}
               />
-              <TextInput
-                value={i.unit}
-                placeholder="kg"
-                ariaLabel={`${t('recipe.unit')} ${i.name}`}
-                onChange={(v) => update(i.id, { unit: v })}
-              />
+              <div className="cell-pair unit-pair">
+                <select
+                  className="in in--pick"
+                  value={istEigene ? 'custom' : i.unit || 'kg'}
+                  aria-label={`${t('recipe.unitPick')} ${i.name}`}
+                  onChange={(e) =>
+                    update(i.id, {
+                      unit: e.target.value === 'custom' ? '' : e.target.value,
+                    })
+                  }
+                >
+                  {UNIT_CODES.map((code) => (
+                    <option value={unitLabel(t, code)} key={code}>
+                      {unitLabel(t, code)}
+                    </option>
+                  ))}
+                  <option value="custom">{t('recipe.unit.custom')}</option>
+                </select>
+                {istEigene && (
+                  <TextInput
+                    value={i.unit}
+                    placeholder={t('recipe.unitCustomLabel')}
+                    ariaLabel={`${t('recipe.unitCustomLabel')} ${i.name}`}
+                    onChange={(v) => update(i.id, { unit: v })}
+                  />
+                )}
+              </div>
               <div className="cell-pair">
                 <NumInput
                   value={i.packPrice}

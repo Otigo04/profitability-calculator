@@ -43,7 +43,9 @@ export default function ProductTable({ state, rate, display, onPatch }) {
   const zeile = (p) => {
     const ausRezept = p.costMode === 'recipe'
     const kostenTRY = productCostTRY(p, rate)
-    const spanne = (toTRY(p.price, p.currency, rate) - kostenTRY) * Math.max(0, num(p.qty))
+    const menge = Math.max(0, num(p.qty))
+    const umsatzTRY = toTRY(p.price, p.currency, rate) * menge
+    const spanne = (toTRY(p.price, p.currency, rate) - kostenTRY) * menge
     const istOffen = offen.has(p.id)
 
     return (
@@ -95,9 +97,17 @@ export default function ProductTable({ state, rate, display, onPatch }) {
           ariaLabel={`${t('products.qty')} ${p.name}`}
           onChange={(v) => update(p.id, { qty: v })}
         />
-        <output className={`cell-out ${spanne < 0 ? 'is-loss' : ''}`}>
-          {formatMoney(spanne, display, rate)}
-        </output>
+        <div className="cell-stack">
+          <span
+            className="cell-sub"
+            title={t('products.revenueTitle', { value: formatMoney(umsatzTRY, display, rate) })}
+          >
+            {formatMoney(umsatzTRY, display, rate)}
+          </span>
+          <output className={`cell-out ${spanne < 0 ? 'is-loss' : ''}`}>
+            {formatMoney(spanne, display, rate)}
+          </output>
+        </div>
         <RemoveButton
           onClick={() => onPatch({ products: products.filter((x) => x.id !== p.id) })}
           label={t('list.remove', { name: p.name || t('products.name') })}
